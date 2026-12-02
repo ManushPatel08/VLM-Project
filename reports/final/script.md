@@ -17,11 +17,11 @@ Words are the spoken words of each slide, hand-off line included. Estimated time
 |---|---|---|---|---|---|---|---|---|
 | `1` | Manush | `1:00` | `1:00` | `139` | `1:00` | `1:00` | `99%` | `1:00` |
 | `2` | Manush | `0:45` | `1:45` | `101` | `0:43` | `1:43` | `96%` | `0:43` |
-| `3` | Adwait | `1:00` | `2:45` | `132` | `0:57` | `2:39` | `94%` | `1:00` |
+| `3` | Adwait | `1:00` | `2:45` | `133` | `0:57` | `2:40` | `95%` | `1:00` |
 | `4` | Adwait | `1:10` | `3:55` | `166` | `1:11` | `3:51` | `102%` | `1:19` |
-| `5` | Vignesh | `1:10` | `5:05` | `146` | `1:03` | `4:53` | `89%` | `1:13` |
-| `6` | Vignesh | `0:55` | `6:00` | `126` | `0:54` | `5:47` | `98%` | `0:54` |
-| total | | `6:00` | | `810` | `5:47` | | `96%` | `6:09` |
+| `5` | Vignesh | `1:10` | `5:05` | `159` | `1:08` | `4:59` | `97%` | `1:19` |
+| `6` | Vignesh | `0:55` | `6:00` | `126` | `0:54` | `5:53` | `98%` | `0:54` |
+| total | | `6:00` | | `824` | `5:53` | | `98%` | `6:15` |
 
 <!-- timing:end -->
 
@@ -63,7 +63,7 @@ In RQ2, attention maps only show where the model looks; our causal test, a knock
 
 Hand-off (Adwait to Vignesh): Vignesh will now show the benchmarks, the detector and the fixes.
 
-## 5. Neither fix beats greedy; a cheap detector finds unsure answers
+## 5. No fix beats greedy consistently; a detector finds unsure answers
 
 Speaker: Vignesh · Budget: `1:10` (clock `3:55` to `5:05`)
 
@@ -90,8 +90,8 @@ Each speaker records only their own slides, in this order:
 | Speaker | Slides (sections) | Budget | Words | Estimated time |
 |---|---|---|---|---|
 | Manush | `1` to `2`: Title and motivation, Method | `1:45` | `240` | `1:43` |
-| Adwait | `3` to `4`: Midterm roadblocks, Final results I · RQ1 and RQ2 | `2:10` | `298` | `2:08` |
-| Vignesh | `5` to `6`: Final results II · Benchmarks, RQ3, RQ4, Conclusion and future scope | `2:05` | `272` | `1:57` |
+| Adwait | `3` to `4`: Midterm roadblocks, Final results I · RQ1 and RQ2 | `2:10` | `299` | `2:08` |
+| Vignesh | `5` to `6`: Final results II · Benchmarks, RQ3, RQ4, Conclusion and future scope | `2:05` | `285` | `2:02` |
 
 <!-- speakers:end -->
 

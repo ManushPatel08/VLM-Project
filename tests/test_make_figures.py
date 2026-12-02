@@ -51,11 +51,13 @@ SLIDE_IDS = ["slide_rq4", "slide_rq1", "slide_rq2_depth", "slide_rq2_fp", "slide
 SLIDE_RQ2_IDS = ["slide_rq2_depth", "slide_rq2_fp"]  # analyze_rq2 inputs
 SLIDE_QUAL_IDS = ["slide_qualitative"]  # run_rq1 rows (tests: fake rows and a fake image loader)
 SLIDE_P34_IDS = [f for f in SLIDE_IDS if f not in SLIDE_RQ2_IDS + SLIDE_QUAL_IDS]  # Phase 3-4 inputs (fixtures)
+LATEX_IDS = ["report_rq1_matched"]  # B18: LaTeX report version of rq1_confidence_matched (Phase 3-4 inputs)
 P34_SOURCES = {"bench_baselines": "analyze_bench", "rq1_confidence_matched": "analyze_confidence_matched",
                "rq3_detector_final": "train_detector", "rq4_vs_greedy": "analyze_rq4_full",
                "slide_rq4": "analyze_rq4_full", "slide_rq1": "analyze_confidence_matched",
                "slide_rq2_depth": "analyze_rq2", "slide_rq2_fp": "analyze_rq2", "slide_bench": "analyze_bench",
-               "slide_rq3_pope": "train_detector", "slide_qualitative": "run_rq1"}
+               "slide_rq3_pope": "train_detector", "slide_qualitative": "run_rq1",
+               "report_rq1_matched": "analyze_confidence_matched"}
 P34_ROOT = ROOT / "tests" / "fixtures" / "figures" / "results"  # tests/fixtures/figures/make_fixtures.py
 
 
@@ -112,8 +114,8 @@ def _manifest(out: Path) -> dict[str, Any]:
 
 
 def test_registry_order_ids_and_style(mf: ModuleType) -> None:
-    # RQ1, RQ2 unchanged; Phase 3-4 appended, then the slide versions (B7)
-    assert [s.fig_id for s in mf.FIGURES] == RQ1_IDS + RQ2_IDS + P34_IDS + SLIDE_IDS
+    # RQ1, RQ2 unchanged; Phase 3-4 appended, then the slide versions (B7), then the LaTeX report version (B18)
+    assert [s.fig_id for s in mf.FIGURES] == RQ1_IDS + RQ2_IDS + P34_IDS + SLIDE_IDS + LATEX_IDS
     for s in mf.FIGURES[:len(RQ1_IDS)]:
         assert s.models == (("qwen", "internvl", "llava") if s.manifest == "pope_analysis_1500" else ("qwen",))
         assert s.table == TABLE_OF_KIND[s.kind] and callable(s.load) and callable(s.render)
@@ -258,7 +260,7 @@ def test_parse_bool_column(mf: ModuleType) -> None:
 
 def test_renders_every_figure_with_one_model_missing(full_run: dict[str, Any]) -> None:
     out, man, figs = full_run["out"], full_run["manifest"], full_run["figures"]
-    assert man["n_rendered"] == 8 and man["n_skipped"] == 4 + len(P34_IDS) + len(SLIDE_IDS)
+    assert man["n_rendered"] == 8 and man["n_skipped"] == 4 + len(P34_IDS) + len(SLIDE_IDS) + len(LATEX_IDS)
     assert man["stale_files"] == []
     assert man["registry"] == list(figs)
     for fid in RQ2_IDS:  # no analyze_rq2 outputs in this results root
@@ -865,8 +867,8 @@ def test_read_p34_table_keeps_text_values(mf: ModuleType) -> None:
 
 def test_p34_figures_render_and_record_inputs(p34_run: dict[str, Any]) -> None:
     out, man, figs = p34_run["out"], p34_run["manifest"], p34_run["figures"]
-    assert man["n_rendered"] == len(P34_IDS) + len(SLIDE_P34_IDS) and man["stale_files"] == []
-    assert [f for f in figs if figs[f]["status"] == "rendered"] == P34_IDS + SLIDE_P34_IDS
+    assert man["n_rendered"] == len(P34_IDS) + len(SLIDE_P34_IDS) + len(LATEX_IDS) and man["stale_files"] == []
+    assert [f for f in figs if figs[f]["status"] == "rendered"] == P34_IDS + SLIDE_P34_IDS + LATEX_IDS
     expected = {
         "bench_baselines": [("cross-model", "bench_baselines", "bench_baselines/bench_baselines.csv"),
                             ("cross-model", "meta", "bench_baselines/bench_baselines.meta.json")],
@@ -885,8 +887,9 @@ def test_p34_figures_render_and_record_inputs(p34_run: dict[str, Any]) -> None:
     expected["slide_rq1"] = expected["rq1_confidence_matched"]
     expected["slide_bench"] = expected["bench_baselines"]
     expected["slide_rq3_pope"] = expected["rq3_detector_final"]
+    expected["report_rq1_matched"] = expected["rq1_confidence_matched"]  # B18: the same inputs
     prefix = "tests/fixtures/figures/results/"
-    for fid in P34_IDS + SLIDE_P34_IDS:
+    for fid in P34_IDS + SLIDE_P34_IDS + LATEX_IDS:
         rec = figs[fid]
         png, pdf = out / rec["files"]["png"]["name"], out / rec["files"]["pdf"]["name"]
         assert png.name == f"{fid}.png" and pdf.read_bytes()[:5] == b"%PDF-"
@@ -906,6 +909,10 @@ def test_p34_figures_render_and_record_inputs(p34_run: dict[str, Any]) -> None:
     assert list(figs["slide_rq1"]["models_skipped"]) == ["llava"] and figs["slide_rq4"]["models_skipped"] == {}
     for fid in SLIDE_P34_IDS:
         assert figs[fid]["slide"]["slide_box_in"] == [7.15, 5.55] and figs[fid]["slide"]["min_font_pt"] == 14
+    assert list(figs["report_rq1_matched"]["models_skipped"]) == ["llava"]
+    latex = figs["report_rq1_matched"]["latex"]
+    assert latex["figsize_in"] == pytest.approx([462.27 / 72.27, 2.7]) and latex["min_font_pt"] == 9
+    assert latex["linewidth_in"] == pytest.approx(462.27 / 72.27) and latex["placed_scale"] == pytest.approx(1.0)
     for fid in ("bench_baselines", "rq4_vs_greedy", "slide_rq4"):  # benchmark manifests from the meta; placeholders
         shas = figs[fid]["input_manifests_sha256"]
         assert "mme_perception" in shas and set(shas.values()) == {"0" * 64}
@@ -1125,11 +1132,12 @@ def _pixels(mf: ModuleType, size_in: Any) -> tuple[int, int]:
 
 
 def test_slide_registry_entries(mf: ModuleType) -> None:
-    specs = {s.fig_id: s for s in mf.FIGURES[-len(SLIDE_IDS):]}
+    first = len(RQ1_IDS) + len(RQ2_IDS) + len(P34_IDS)
+    specs = {s.fig_id: s for s in mf.FIGURES[first:first + len(SLIDE_IDS)]}
     assert list(specs) == SLIDE_IDS
     assert all(s.kind == s.fig_id and s.source == P34_SOURCES[s.fig_id] for s in specs.values())
     assert all(s.style is mf.SLIDE_STYLE and s.rc == mf.SLIDE_STYLE for s in specs.values())
-    assert all(s.style is None and s.rc == mf.STYLE for s in mf.FIGURES[:-len(SLIDE_IDS)])  # report figures as before
+    assert all(s.style is None and s.rc == mf.STYLE for s in mf.FIGURES[:first])  # report figures as before
     rq4, rq1 = specs["slide_rq4"], specs["slide_rq1"]
     assert (rq4.models, rq4.table, rq4.load) == (("qwen", "llava"), "rq4_full", mf.load_shared_inputs)
     assert (rq1.models, rq1.table, rq1.load) == (mf.MODELS, "confidence_matched", mf.load_per_model_inputs)
@@ -1583,3 +1591,147 @@ def test_slide_rq3_pope_plots_the_csv_values(mf: ModuleType) -> None:
     assert not any("amber" in g or "error" in g for g in _all_gids(fig))  # one test set, one task
     assert ax.get_title() == mf.SLIDE_RQ3_TEST_SETS["pope_h3a_test"][1]
     assert "Positives/n test per model (S3): qwen 55/1500" in rendered.caption
+
+
+# --------------------------------------------------------------------------- LaTeX report version (B18)
+
+# words of the registry figure's title, footnote and legend that the report version must not draw (script names,
+# resampling details, manifests, checkpoints, internal labels)
+LATEX_FORBIDDEN = ("analyze", "n_boot", "confidence-confound", "cluster", "pope_", "/", "Points:", "NOT REPORTABLE",
+                   "Not shown", "RQ1")
+LATEX_LLAVA = "llava-hf/llava-1.5-7b-hf"
+
+
+def test_latex_registry_entry(mf: ModuleType) -> None:
+    (spec,) = mf.FIGURES[-len(LATEX_IDS):]
+    src = _spec(mf, "rq1_confidence_matched")
+    assert spec.fig_id == spec.kind == "report_rq1_matched" and spec.source == P34_SOURCES[spec.fig_id]
+    assert (spec.models, spec.table, spec.load, spec.manifest, dict(spec.select)) == (
+        src.models, src.table, src.load, src.manifest, dict(src.select))  # the inputs of rq1_confidence_matched
+    assert spec.style is mf.LATEX_STYLE and spec.rc == mf.LATEX_STYLE
+    # 12pt article (\textwidth 390 pt) with the template's 1 in added: the figure is exactly \linewidth wide
+    tex = (ROOT / "reports" / "final" / "latex" / "main.tex").read_text(encoding="utf-8")
+    assert "\\documentclass[12pt]{article}" in tex and "\\addtolength{\\textwidth}{1in}" in tex
+    assert "\\includegraphics[width=\\linewidth]{report_rq1_matched}" in tex
+    assert mf.LATEX_LINEWIDTH_IN == pytest.approx(462.27 / 72.27) and mf.LATEX_RQ1_SIZE_IN[0] == mf.LATEX_LINEWIDTH_IN
+    fonts = [mf.LATEX_STYLE[k] for k in ("font.size", "axes.titlesize", "axes.labelsize", "xtick.labelsize",
+                                         "ytick.labelsize", "legend.fontsize", "legend.title_fontsize")]
+    assert min(fonts) == mf.LATEX_MIN_FONT_PT == 9
+    assert mf.latex_record((6.4, 2.0)) == {"figsize_in": [6.4, 2.0], "linewidth_in": mf.LATEX_LINEWIDTH_IN,
+                                          "min_font_pt": 9, "placed_scale": mf.LATEX_LINEWIDTH_IN / 6.4}
+
+
+def test_report_rq1_matched_plots_the_values_of_rq1_confidence_matched(mf: ModuleType) -> None:
+    inputs, rendered = _render_slide(mf, "report_rq1_matched")
+    _, source = _render_p34(mf, "rq1_confidence_matched")
+    fig = rendered.fig
+    assert list(inputs.tables) == ["qwen", "internvl"] and list(inputs.skipped) == ["llava"]
+    for cf, metric in mf.CM_PANELS:
+        for m, manifest in (("qwen", "pope_full_9000"), ("internvl", "pope_analysis_1500")):
+            df = _p34_csv(f"{m}/rq1/rq1_confidence_matched_{manifest}.csv")
+            row = df[(df["counterfactual"] == cf) & (df["metric"] == metric)].iloc[0]
+            key = f"report_rq1_matched|{cf}/{metric}|{m}"
+            pos, est, lo, hi = plotted(fig, key)
+            np.testing.assert_allclose(pos, np.array([0.0, 1.0]) + mf.MODEL_OFFSETS[m])
+            _close(est, [row["raw_diff"], row["matched_diff"]])  # as written, no scaling
+            _close(lo, [row["raw_ci_lo"], row["matched_ci_lo"]])
+            _close(hi, [row["raw_ci_hi"], row["matched_ci_hi"]])
+            for got, want in zip((pos, est, lo, hi), plotted(source.fig, f"rq1_confidence_matched|{cf}/{metric}|{m}"),
+                                 strict=True):
+                np.testing.assert_array_equal(got, want)  # the same values as the registry figure
+            (link,) = _gid_artists(fig, f"{key}|link")
+            _close(link.get_ydata(), [row["raw_diff"], row["matched_diff"]])
+            (marker,) = _gid_artists(fig, f"{key}|marker")  # internvl n_FP = 8 < 10: hollow
+            face = to_rgba(marker.get_markerfacecolor())
+            assert face == (to_rgba("white") if m == "internvl" else to_rgba(mf.MODEL_COLORS[m]))
+            assert marker.get_markersize() == mf.LATEX_POINTS.markersize
+    assert sum(g.endswith("|marker") for g in _all_gids(fig)) == 2 * len(mf.CM_PANELS)  # other rows not drawn
+    assert [ax.get_title() for ax in fig.axes] == ["no_image\nKL (nats)", "no_image\nflip rate (fraction)",
+                                                   "shuffle4\nflip rate (fraction)"]
+    assert [[t.get_text() for t in ax.get_xticklabels()] for ax in fig.axes] == [["raw", "margin-\nmatched"]] * 3
+    assert [ax.get_ylabel() for ax in fig.axes] == ["FP − TP difference", "", ""]
+    assert fig.texts == [] and fig.get_suptitle() == ""  # no figure title, no footnote
+    (legend,) = fig.legends
+    assert [t.get_text() for t in legend.get_texts()] == ["qwen", "internvl", "n < 10"]
+    assert [to_rgba(t.get_color()) for t in legend.get_texts()[:2]] == [
+        to_rgba(mf.MODEL_COLORS[m]) for m in ("qwen", "internvl")]
+    assert legend.get_title().get_text() == "Not shown: llava (no analyze_confidence_matched output)"
+    assert to_rgba(legend.get_title().get_color()) == to_rgba(mf.FLAG_COLOR)
+    assert rendered.record["small_n"]["hollow_points"] == {"internvl": [f"{c} {m}" for c, m in mf.CM_PANELS]}
+    assert "qwen 40/300 (TP used 210; pope_full_9000); internvl 8/90 (TP used 61; pope_analysis_1500)" in (
+        rendered.caption)
+    assert "Models: qwen = Qwen/Qwen2.5-VL-3B-Instruct" in rendered.caption  # checkpoints: caption only
+
+
+def _three_model_root(tmp_path: Path) -> Path:
+    """The fixture root plus a llava table (internvl's rows under llava's checkpoint), every n_FP >= MIN_GROUP_N:
+    like the real results, no model skipped and no hollow point."""
+    root = tmp_path / "results"
+    shutil.copytree(P34_ROOT, root)
+    name = "rq1_confidence_matched_pope_analysis_1500"
+    src, dst = root / "internvl" / "rq1", root / "llava" / "rq1"
+    dst.mkdir(parents=True)
+    df = pd.read_csv(src / f"{name}.csv", dtype=str, keep_default_na=False)
+    df.assign(n_fp="47").to_csv(src / f"{name}.csv", index=False)
+    df.assign(n_fp="44", model=LATEX_LLAVA).to_csv(dst / f"{name}.csv", index=False)
+    meta = json.loads((src / f"{name}.meta.json").read_text(encoding="utf-8"))
+    (dst / f"{name}.meta.json").write_text(json.dumps({**meta, "model": LATEX_LLAVA}), encoding="utf-8")
+    return root
+
+
+def _max_uncovered_gap(intervals: list[tuple[float, float]], lo: float, hi: float) -> float:
+    """The longest stretch of [lo, hi] that no interval covers."""
+    gap, reach = 0.0, lo
+    for a, b in sorted(intervals):
+        gap = max(gap, a - reach)
+        reach = max(reach, b)
+    return max(gap, hi - reach)
+
+
+def test_max_uncovered_gap() -> None:
+    assert _max_uncovered_gap([(0.0, 1.0), (1.5, 3.0)], 0.0, 3.0) == 0.5
+    assert _max_uncovered_gap([(0.2, 2.0), (1.0, 2.5)], 0.0, 3.0) == 0.5
+    assert _max_uncovered_gap([(0.0, 3.0)], 0.0, 3.0) == 0.0
+
+
+def test_report_rq1_matched_is_clean_readable_and_tight_at_linewidth(mf: ModuleType, tmp_path: Path) -> None:
+    """B18: at \\includegraphics[width=\\linewidth] every text prints at >= LATEX_MIN_FONT_PT; no title, notes,
+    script names or checkpoints; texts inside the canvas and apart; no blank band (texts and panels cover the height
+    and the width up to small pads)."""
+    root = _three_model_root(tmp_path)
+    inputs, rendered = _render_slide(mf, "report_rq1_matched", root)
+    fig = rendered.fig
+    assert list(inputs.tables) == list(mf.MODELS) and not inputs.skipped and not inputs.not_reportable
+    (legend,) = fig.legends
+    assert [t.get_text() for t in legend.get_texts()] == list(mf.MODELS) and legend.get_title().get_text() == ""
+    assert [to_rgba(t.get_color()) for t in legend.get_texts()] == [to_rgba(mf.MODEL_COLORS[m]) for m in mf.MODELS]
+    assert rendered.record["small_n"]["hollow_points"] == {}
+    texts = _drawn_texts(fig)
+    for t in texts:
+        assert not any(w in t.get_text() for w in LATEX_FORBIDDEN), t.get_text()
+    scale = mf.LATEX_LINEWIDTH_IN / fig.get_size_inches()[0]
+    assert scale == pytest.approx(1.0)
+    assert min(t.get_fontsize() for t in texts) * scale >= mf.LATEX_MIN_FONT_PT - 1e-9
+    with matplotlib.rc_context(mf.LATEX_STYLE):
+        renderer = FigureCanvasAgg(fig).get_renderer()
+        boxes = [t.get_window_extent(renderer) for t in texts]
+        panels = [ax.get_window_extent(renderer) for ax in fig.axes]
+    canvas, inch = fig.bbox, fig.dpi
+    for t, b in zip(texts, boxes, strict=True):
+        assert canvas.x0 - 1 <= b.x0 and b.x1 <= canvas.x1 + 1 and canvas.y0 - 1 <= b.y0 and b.y1 <= canvas.y1 + 1, (
+            t.get_text())
+    for i, a in enumerate(boxes):
+        for j in range(i + 1, len(boxes)):
+            b = boxes[j]
+            overlap = max(0.0, min(a.x1, b.x1) - max(a.x0, b.x0)) * max(0.0, min(a.y1, b.y1) - max(a.y0, b.y0))
+            assert overlap <= 1.0, (texts[i].get_text(), texts[j].get_text())
+    every = boxes + panels
+    assert _max_uncovered_gap([(b.y0, b.y1) for b in every], canvas.y0, canvas.y1) <= 0.15 * inch
+    assert _max_uncovered_gap([(b.x0, b.x1) for b in every], canvas.x0, canvas.x1) <= 0.15 * inch
+    meta_path = root / "qwen" / "rq1" / "rq1_confidence_matched_pope_full_9000.meta.json"
+    meta = json.loads(meta_path.read_text(encoding="utf-8"))
+    meta_path.write_text(json.dumps({**meta, "limit": 5}), encoding="utf-8")
+    inputs, rendered = _render_slide(mf, "report_rq1_matched", root)
+    header = rendered.fig.legends[0].get_title()  # a --limit input stays visibly flagged
+    assert inputs.not_reportable and header.get_text() == mf.NOT_REPORTABLE_HEADER
+    assert to_rgba(header.get_color()) == to_rgba(mf.FLAG_COLOR)

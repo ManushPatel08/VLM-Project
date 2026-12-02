@@ -358,6 +358,50 @@ User, 2026-12-02: "ok merge adwait's pr i think it has the llava tested on amber
   - Builder: Recording_v2.pptx = slides 1-2 from a copy of Recording.pptx (same audio hashes, advance timings 52787 and 43541 ms, no transitions; XML equal after C14N) + slides 3-6 inserted from slides.pptx (text and notes equal); PNG export of slides 3-6 vs slides.pptx max_abs_diff 0; Recording.pptx sha256 unchanged; PowerPoint had not been running and was quit after.
   - Lead: looked at v2 slides 3 and 5 (the PR #5 text: "no fix beats greedy consistently"; "PAI ≈ greedy; gains only in two llava cells").
 
+## Round 7 (2026-12-02): Adwait's review of the submittables
+User forwarded Adwait's review: (1) report Figure 3 (rq1_confidence_matched) prints internal notes (script names, pope_full_9000, n_boot), a "(confidence-confound check)" title with HF model IDs, and a blank band above the plot; (2) deck slide 6 points graders to repo files (report.pdf is the 59-page technical report, not the submitted one); (3) slide 5 title "Neither fix beats greedy" contradicts its bullet after PR #5; (4) the code zip holds the AI pipeline's working files (CLAUDE.md, HANDOFF.md, docs/pipeline/) and about 25 MB of old harness outputs in reference/lws_harness/: a team decision under the course's AI policy; (5) the script's timing table is stale for slides 3 and 5; (6) optional second qualitative example. Lead: (1), (2), (3), (5) are real and fixed in B18/B19; (4) and (6) asked to the user.
+
+User decisions (2026-12-02): (4) "Drop old harness only": the code zip leaves out reference/lws_harness/ (a teammate's old Mac harness outputs, about 32 MB, unused by the report) and keeps CLAUDE.md, HANDOFF.md and docs/pipeline/ (B20). (6) "Skip it": no second qualitative example.
+
+## B20: Code zip without the old harness
+- Type: BUILD
+- Files (exclusive): scripts/make_code_zip.py, tests/test_make_code_zip.py, README.md (only the code-zip bullet); scratch in checks/b20/.
+- Do: exclude every tracked file under reference/lws_harness/ (reason in ZIP_CONTENTS.md: "earlier harness from a teammate's Mac, not used by any reported result (integrity rule I1)"; list the excluded files with sizes as for the results/ exclusions); everything else unchanged (.claude/ and results/ files over 2 MB stay excluded; CLAUDE.md, HANDOFF.md, docs/pipeline/ stay in). A test for the new rule. README code-zip bullet mentions it.
+- Quick check: make_code_zip.py --out checks/b20/code.zip: file count, size, no reference/lws_harness/ entries, ZIP_CONTENTS.md lists them.
+- Acceptance: as above; pytest and ruff pass.
+- Dependencies: none (runs after B18 or B19 finishes; at most 2 builders at once)
+- Status: DONE (2026-12-02). Builder: rule for reference/lws_harness/ with the I1 reason; ZIP_CONTENTS.md lists the 83 files (32300003 bytes); 2 new tests; README code-zip bullet; check zip 815 files, 30.50 MB, CLAUDE.md, HANDOFF.md and the 81 docs/pipeline/ files in; pytest 1256 passed, 1 skipped; ruff clean.
+
+## Integration (lead, 2026-12-02, round 7)
+- final_report.pdf byte-identical to the Overleaf v5 output (8 pages, 0 warnings, clean Figure 3). check_report_numbers on latex/main.tex + slides.md + script.md + report.md + paper.md: 5411 tokens, 0 unmatched. sync_script --check: 824 words, 5:53 vs 6:00. pytest 1256 passed, 1 skipped; ruff clean.
+- Adwait's review: (1) fixed (B18), (2) fixed (B19), (3) fixed (B19, "No fix beats greedy consistently; a detector finds unsure answers"), (4) user decision applied (B20), (5) fixed (B19), (6) skipped (user).
+
+## B21: Recording file v3 (after B19)
+- Same procedure as B17, from deliverables/Recording_v2.pptx (slides 1-2 = the user's narration) and the B19 slides.pptx (slides 3-6) -> deliverables/Recording_v3.pptx; same checks (slides 1-2 audio and timings unchanged; slides 3-6 text, notes and PNG equal to slides.pptx).
+- Dependencies: B19
+- Status: TODO
+
+## B18: Clean report version of Figure 3
+- Type: BUILD
+- Files (exclusive): scripts/make_figures.py and tests/test_make_figures.py (add one FigureSpec, e.g. `report_rq1_matched`); figures/ (regenerate with make_figures.py; every existing figure file byte-identical); reports/final/latex/main.tex (Figure 3's \includegraphics target only, plus its width if needed); reports/final/final_report_overleaf.zip (+ meta, zip only); scratch in checks/b18/.
+- Do: a report-style version of rq1_confidence_matched with the same data, panels and values (no_image KL, no_image flip rate, shuffle4 flip rate; raw vs margin-matched; 95% CIs): no in-figure notes block, no "(confidence-confound check)" or other internal wording in the title (a short title or none: the LaTeX caption already explains it), legend with short model names (qwen, internvl, llava) in the model colours, tight layout with no blank band; fonts readable at \linewidth on a 12pt page. D4: drawn by make_figures.py from the same results/ inputs, listed in figures/manifest.json with status ok; a test for the spec.
+- Quick check: make_figures.py; render the new PNG and look at it; check_report_numbers on main.tex (0 unmatched); build_latex_report.py (zip only; the zip must carry the new figure file).
+- Acceptance: new figure clean as above; existing figure files byte-identical; main.tex uses it; pytest and ruff pass. Report DONE-PENDING-COMPILE (the lead compiles on Overleaf; page limit 8).
+- Status: DONE (2026-12-02).
+  - Builder: FigureSpec report_rq1_matched (figure 20): same data, panels and values; no title or notes block, legend qwen/internvl/llava, width \linewidth (6.396 in), fonts 9-10 pt; 4 new tests; main.tex Figure 3 uses it; pytest 1254 passed, 1 skipped; ruff clean. rq4_vs_greedy.{png,pdf} bytes differ from the committed copies (rendered on Adwait's machine), pixel-identical.
+  - Lead: looked at the PNG (clean). Overleaf v5 (main.tex replaced, figures/report_rq1_matched.pdf uploaded; Overleaf held exactly the v4 text before): 8 pages, 0 errors, 0 warnings; pages 6-8 looked at. Builder records the PDF.
+- B21: DONE (2026-12-02). deliverables/Recording_v3.pptx: slides 1-2 XML byte-identical to Recording_v2 (same audio, advance timings 52787 / 43541 ms), slides 3-6 text, notes and PNG equal to the B19 slides.pptx (max_abs_diff 0); Recording_v2 unchanged. The user's PowerPoint was open with another file; untouched.
+
+## B19: Deck slides 5-6 and script timing
+- Type: WRITE
+- Files (exclusive): reports/final/slides.md (slide 5 title, slide 6 last line; nothing on slides 1-4), slides.pptx, slides.meta.json, slides_submission.pptx (+ meta, `--no-notes`); reports/final/script.md (slide 5 title where quoted, the regenerated timing table), script.pdf, script.meta.json; scratch in checks/b19/.
+- Do: slide 5 title -> "Neither fix beats greedy consistently; a cheap detector finds unsure answers" (matches slide 3), on one line at the deck's title size (if it wraps, shorten the second clause, e.g. "...; a cheap detector flags unsure answers", and report the final wording). Slide 6 last line -> "*Report: the submitted PDF · Code: the submitted zip*" (no repo paths). Regenerate the script's timing table with checks/b13/sync_script.py (it computes words and times per slide) and rebuild script.pdf with the command in script.meta.json.
+- Quick check: build both decks with the commands in their metas; check_report_numbers on slides.md and script.md; `sync_script.py --check`; slides 1-4 of slides.pptx and slides_submission.pptx byte-identical (slide XML, rels, media) to the current HEAD versions; PowerPoint export of slides 5 and 6 to PNG and look at them (title on one line, no overflow).
+- Acceptance: the two slide edits only; slides 1-4 byte-identical; timing table matches the slide text; 0 unmatched; pytest tests/test_build_slides.py passes.
+- Status: DONE (2026-12-02).
+  - Builder: slide 5 title "No fix beats greedy consistently; a detector finds unsure answers" (65 chars, 24 pt, one line); slide 6 last line "*Report: the submitted PDF · Code: the submitted zip*"; both decks rebuilt (0 style warnings); script heading and the timing/speaker tables regenerated (824 words, 5:53); script.pdf 4 pages; test_build_slides.py closing-slide assertion updated (reassignment 1, Files widened); sync_script --check 0 problems; check_report_numbers 0 unmatched; slides 1-4 byte-identical to HEAD in both decks; test_build_slides 44 passed.
+  - Lead: looked at the exported slides 5 and 6 (title on one line; closing line without repo paths).
+
 ## Order
 - Round 1: B1 + B2 (no shared files). Lead marks REVIEW.md. Round 2: B3 + B6 (no shared files). Round 3: B4. The lead regenerates figures/ after B6 and rebuilds the report after B3 and B6. Then the lead: verification, HANDOFF, commit and push.
 - Round 5 (2026-11-30): B12 + B13 in parallel; B14 after B12 (parallel with B13, no shared files). Then the lead: Overleaf compile loop with B14, number check of every submittable, pytest/ruff, commit and push, code zip from the clean commit, deliverables/ rebuilt (old files deleted, user-approved).
@@ -385,4 +429,5 @@ User, 2026-12-02: "ok merge adwait's pr i think it has the llava tested on amber
 (task | cause | action)
 - B5 | MuPDF drops a page's text when a bare `<img>` HTML block starts that page | paper wraps each image in a paragraph; noted in B10 for the full report.
 - B11 | tests/test_build_slides.py pins the deck's "(proposed)" speaker lines (lines 339, 354) and was not in B11's Files; 1 test failed | Files widened to that test file; same builder continues (reassignment 1).
+- B19 | tests/test_build_slides.py:556 pins "reports/final/report.pdf" on the closing slide (outside B19's Files); the 76-char slide 5 title breaks the builder's 67-char one-line limit | Files widened to that assertion; title "No fix beats greedy consistently; a detector finds unsure answers" (65 chars, slide 3's phrase); same builder continues (reassignment 1).
 - B5 | full report figure captions exist only as image alt text, which is not printed (missed by B2 and the lead's integration); Table 5 runs off page 10 | fix task B10.

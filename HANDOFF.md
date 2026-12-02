@@ -763,3 +763,16 @@ The midterm grading feedback also asked for slides with less text and qualitativ
   - The user's older Recording.pptx and "Slide 1,2 Recording.mp4" are working files, not submittables.
 - **Verification:** check_report_numbers on five sources, 5411 tokens, 0 unmatched. pytest 1250 passed, 1 skipped; ruff clean.
 - **Still open:** Adwait and Vignesh record slides 3-6. Then a Full HD export of Recording_v2.pptx gives the video (planned 6:00, limit 5-7 min). Each member submits by Dec 11, 11:59 PM.
+
+### 2026-12-02 addendum 2: Adwait's review of the submittables
+
+- **Report:** Figure 3 is now `report_rq1_matched`. It has the same data and values as `rq1_confidence_matched`, with no in-figure notes, no internal title and short model names. Overleaf v5: 8 pages, 0 warnings.
+- **Deck:**
+  - Slide 5 title: "No fix beats greedy consistently; a detector finds unsure answers", matching slide 3.
+  - Slide 6 closing line: "Report: the submitted PDF · Code: the submitted zip", with no repo paths.
+  - Slides 1-4 are byte-identical.
+  - The script timing table is regenerated (824 words, 5:53).
+  - `deliverables/Recording_v3.pptx`: the user's narration on slides 1-2 plus the final slides 3-6, for Adwait and Vignesh to record into.
+- **Code zip** (user's decision): it leaves out `reference/lws_harness/`, a teammate's earlier harness that no reported result uses. CLAUDE.md, HANDOFF.md and docs/pipeline/ stay in. 30.5 MB.
+- **Not done** (user's decision): a second qualitative example.
+- **Verification:** 5411 tokens, 0 unmatched; pytest 1256 passed, 1 skipped; ruff clean.

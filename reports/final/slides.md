@@ -100,7 +100,7 @@ RQ2 (single-layer knockout of the image keys for the answer position, pope_rq2_3
 
 Section: Final results II · Benchmarks, RQ3, RQ4
 
-# Neither fix beats greedy; a cheap detector finds unsure answers
+# No fix beats greedy consistently; a detector finds unsure answers
 
 Callout: 0.948 vs 0.849 | RQ3 AUROC, qwen: detector vs confidence | qwen
 
@@ -133,7 +133,7 @@ Section: Conclusion and future scope
 - Larger models, other prompts, beyond POPE
 - Fixes that act at the answer token
 
-*Full report: reports/final/report.pdf · Code: the submitted zip · Every number: docs/pipeline/RESULTS.md*
+*Report: the submitted PDF · Code: the submitted zip*
 
 Notes:
 Time: `0:55` (clock at end `6:00`)

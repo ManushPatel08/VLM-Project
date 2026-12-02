@@ -6,28 +6,28 @@
   "src": "reports/final/latex",
   "main_tex": {
     "path": "reports/final/latex/main.tex",
-    "sha256": "7943193821f908257f766ebef182ea73eda58dd7d0f8a46ca6424c0ad8d0b597",
-    "sha256_zipped": "7943193821f908257f766ebef182ea73eda58dd7d0f8a46ca6424c0ad8d0b597",
+    "sha256": "9fe909809125fd7604716d377e9ecef313e3e8c9c2f6d0f2853e32ff9ecbe0e2",
+    "sha256_zipped": "9fe909809125fd7604716d377e9ecef313e3e8c9c2f6d0f2853e32ff9ecbe0e2",
     "limited": false
   },
   "zip": {
     "path": "reports/final/final_report_overleaf.zip",
-    "sha256": "160297badac489dfa5ab4d6d5bafdf717ac96747a0332ecc777347879eee8b6a",
-    "bytes": 929296,
+    "sha256": "3db39e808d58ba996a462770ee735378d98dc15350d799adadfee44dcc8322b9",
+    "bytes": 923708,
     "files": [
       "main.tex",
       "bibliography/references.bib",
       "figures/slide_qualitative.pdf",
-      "figures/rq1_confidence_matched.pdf"
+      "figures/report_rq1_matched.pdf"
     ]
   },
   "pdf_built": true,
   "pdf": {
     "path": "reports/final/final_report.pdf",
-    "sha256": "aa5859e340bea821411e450d11e0d8cb5b4e5c05592310651aa9b9fe992af2bf",
-    "bytes": 1113360,
-    "source": "checks/b16/v4/overleaf.pdf",
-    "source_sha256": "aa5859e340bea821411e450d11e0d8cb5b4e5c05592310651aa9b9fe992af2bf"
+    "sha256": "d54c796235aaef85a14c493b9ea97f2b18cb13e6690e95d0d0e75e39b8aaa6e6",
+    "bytes": 1107845,
+    "source": "checks/b18/v5/overleaf.pdf",
+    "source_sha256": "d54c796235aaef85a14c493b9ea97f2b18cb13e6690e95d0d0e75e39b8aaa6e6"
   },
   "engine": {
     "name": "Overleaf, TeX Live 2026, pdfTeX 1.40.29 (compiled by the lead in the browser)",
@@ -52,17 +52,17 @@
       "figure_id": "slide_qualitative"
     },
     {
-      "target": "rq1_confidence_matched",
+      "target": "report_rq1_matched",
       "lines": [
         167
       ],
-      "path": "figures/rq1_confidence_matched.pdf",
-      "zip_path": "figures/rq1_confidence_matched.pdf",
-      "sha256": "674721e90bfe82e22d041354f0188fb40790c365c207ca814a8a4f5a9c27482e",
-      "bytes": 25253,
+      "path": "figures/report_rq1_matched.pdf",
+      "zip_path": "figures/report_rq1_matched.pdf",
+      "sha256": "f41dedc3ad80facbe3d71f2f6a76ae75c89a5125f48a53416cfbf65c09dd9096",
+      "bytes": 19601,
       "d4_status": "ok",
       "d4_manifest": "figures/manifest.json",
-      "figure_id": "rq1_confidence_matched"
+      "figure_id": "report_rq1_matched"
     }
   ],
   "figures_d4_all_ok": true,
@@ -131,7 +131,7 @@
     "undefined_citation_keys": [],
     "max_overfull_pt": null,
     "other_warnings": 0,
-    "source": "lead's report of the Overleaf v4 compile: 0 errors, 0 warnings; raw log has no Overfull, Underfull or undefined lines; 'Output written on output.pdf (8 pages, 1110594 bytes)'"
+    "source": "lead's report of the Overleaf v5 compile: 0 errors, 0 warnings; no Overfull, Underfull or undefined lines; figures/report_rq1_matched.pdf used on input line 167; 'Output written on output.pdf (8 pages, 1105038 bytes)'"
   },
   "env": {
     "python": "3.12.10",
@@ -150,24 +150,24 @@
   ],
   "python_executable": "C:\\Users\\Manush\\Desktop\\VLM Project\\.venv\\Scripts\\python.exe",
   "manifest": null,
-  "git_commit": "6d7bd62bed3bea540bd612accea9ca40750347b9",
+  "git_commit": "3a9451ef32710b2a819961bef6683ec5de526531",
   "git_dirty": true,
-  "git_dirty_paths": 7,
-  "started_at_utc": "2026-12-02T14:17:46+00:00",
-  "written_at_utc": "2026-12-02T14:17:46+00:00",
+  "git_dirty_paths": 16,
+  "started_at_utc": "2026-12-02T21:07:41+00:00",
+  "written_at_utc": "2026-12-02T21:07:41+00:00",
   "external_compile": {
     "compiled_by": "lead, Overleaf in the browser (no TeX engine on this machine)",
     "engine": "Overleaf, TeX Live 2026, pdfTeX 1.40.29 (compiled by the lead in the browser)",
     "input": {
       "zip": "reports/final/final_report_overleaf.zip",
-      "zip_sha256": "160297badac489dfa5ab4d6d5bafdf717ac96747a0332ecc777347879eee8b6a",
-      "main_tex_sha256": "7943193821f908257f766ebef182ea73eda58dd7d0f8a46ca6424c0ad8d0b597"
+      "zip_sha256": "3db39e808d58ba996a462770ee735378d98dc15350d799adadfee44dcc8322b9",
+      "main_tex_sha256": "9fe909809125fd7604716d377e9ecef313e3e8c9c2f6d0f2853e32ff9ecbe0e2"
     },
-    "log_summary": "lead's report of the Overleaf v4 compile: 0 errors, 0 warnings; raw log has no Overfull, Underfull or undefined lines; 'Output written on output.pdf (8 pages, 1110594 bytes)'",
+    "log_summary": "lead's report of the Overleaf v5 compile: 0 errors, 0 warnings; no Overfull, Underfull or undefined lines; figures/report_rq1_matched.pdf used on input line 167; 'Output written on output.pdf (8 pages, 1105038 bytes)'",
     "recorded_by": {
-      "script": "checks/b16/record_overleaf_pdf.py",
-      "command": "'C:\\Users\\Manush\\Desktop\\VLM Project\\.venv\\Scripts\\python.exe' checks/b16/record_overleaf_pdf.py",
-      "recorded_at_utc": "2026-12-02T14:19:35+00:00"
+      "script": "checks/b18/record_overleaf_pdf.py",
+      "command": "'C:\\Users\\Manush\\Desktop\\VLM Project\\.venv\\Scripts\\python.exe' checks/b18/record_overleaf_pdf.py",
+      "recorded_at_utc": "2026-12-02T21:13:41+00:00"
     }
   }
 }

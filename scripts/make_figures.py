@@ -1,5 +1,5 @@
 """Figures from results/ only (SPEC D4): the RQ1 figures (P2-5a), the RQ2 figures (P2-5b), the Phase 3-4
-figures (P5-1) and slide versions (B7, B9).
+figures (P5-1), slide versions (B7, B9) and a LaTeX report version (B18).
 
 RQ1 inputs (read only): scripts/analyze_rq1.py outputs in <results>/<model>/rq1/, i.e. summary_<m>.json plus the
 table a figure needs (rq1_condition_metrics_<m>.csv, rq1_contrasts_<m>.csv or pope_baseline_<m>.csv), for
@@ -55,11 +55,15 @@ Registry FIGURES (in this order; --limit K takes the first K entries); one rende
                              from <results>/qwen/rq1/rows.csv (run_rq1); its pixels come from the POPE dataset (HF
                              cache) through vlmhall.data.pope and the frozen manifest, the one figure input outside
                              results/ (manifest.json: pixels, d4_note)
+ 20. report_rq1_matched      LaTeX report version of 10 (B18; reports/final/latex/main.tex, fig:rq1): the same inputs,
+                             panels and values, drawn at the report's \\linewidth (LATEX_LINEWIDTH_IN) under
+                             LATEX_STYLE, with no title or footnote and a legend of the short model names
 Phase 3-4 figures draw only values read from their CSV (estimates and CI bounds as written; figures 9, 12, 13 and 17
 times the DISPLAY_FACTORS of the row's scale column: fraction x 100, points x 1); a cell without a complete row is
 labelled, never drawn. The slide figures (13-19) are rendered under SLIDE_STYLE at a size that build_slides places at
 a scale >= 1 next to a text column, so every text is >= SLIDE_MIN_FONT_PT (14 pt) on the slide; no footnote (caption
-only).
+only). The LaTeX report version (20) is as wide as the report's text, so every text prints at >= LATEX_MIN_FONT_PT
+(9 pt); no title or footnote (the LaTeX caption and the caption in manifest.json carry the details).
 Every drawn marker and CI bar carries a gid "<figure>|<panel>|<model>|<role>" so that the tests read the plotted values
 back.
 RQ1 figures have one column per split plus pooled (R1.3 per split) and counterfactuals in R1.1 order. Every point
@@ -3056,7 +3060,129 @@ def slide_specs() -> tuple[FigureSpec, ...]:
     )
 
 
-FIGURES: tuple[FigureSpec, ...] = (*rq1_specs(), *rq2_specs(), *p34_specs(), *slide_specs())
+# --------------------------------------------------------------------------- LaTeX report version (B18)
+
+# A version of rq1_confidence_matched for the course-template report (reports/final/latex/main.tex, fig:rq1): the same
+# inputs, panels and values, without the title, the footnote and the checkpoint names of the registry figure (the
+# LaTeX caption and the caption in manifest.json carry them). It is as wide as the report's text: 12pt article,
+# \textwidth 390 pt (size12.clo) plus the template's \addtolength{\textwidth}{1in}: 462.27 pt (TeX: 72.27 pt per in),
+# so \includegraphics[width=\linewidth] prints it at scale 1 and every text at its size, >= LATEX_MIN_FONT_PT.
+TEX_PT_PER_IN = 72.27
+LATEX_LINEWIDTH_IN = (390 + TEX_PT_PER_IN) / TEX_PT_PER_IN  # 6.396 in
+LATEX_MIN_FONT_PT = 9
+LATEX_FONT_PT = 10  # panel titles, axis label, legend
+LATEX_STYLE: dict[str, Any] = {
+    **STYLE, "font.size": LATEX_FONT_PT, "axes.titlesize": LATEX_FONT_PT, "axes.labelsize": LATEX_FONT_PT,
+    "xtick.labelsize": LATEX_MIN_FONT_PT, "ytick.labelsize": LATEX_MIN_FONT_PT, "legend.fontsize": LATEX_FONT_PT,
+    "figure.titlesize": LATEX_FONT_PT, "figure.labelsize": LATEX_FONT_PT, "legend.title_fontsize": LATEX_FONT_PT,
+}
+LATEX_POINTS = PointStyle(markersize=5.5, linewidth=1.3, dotted_width=1.1, cap_half_width=0.06, edge_width=0.6,
+                          open_edge_width=1.1)
+LATEX_RQ1_SIZE_IN: tuple[float, float] = (LATEX_LINEWIDTH_IN, 2.7)
+LATEX_RQ1_YLABEL = "FP − TP difference"
+LATEX_RQ1_XPAD = 0.45  # x axis from -pad to (number of columns - 1) + pad; the points span +-0.28 around a column
+LATEX_RQ1_XTICKS: dict[str, str] = {"margin-matched": "margin-\nmatched"}  # two lines: 9 pt labels must not touch
+
+
+def latex_record(size_in: tuple[float, float]) -> dict[str, Any]:
+    """manifest.json 'latex': the figure size, the report's \\linewidth it is made for and the smallest font."""
+    return {"figsize_in": list(size_in), "linewidth_in": LATEX_LINEWIDTH_IN, "min_font_pt": LATEX_MIN_FONT_PT,
+            "placed_scale": LATEX_LINEWIDTH_IN / size_in[0]}
+
+
+def latex_legend(fig: Figure, models: Iterable[str], extra: Sequence[Artist] = (), header: str = "") -> None:
+    """One row above the panels: the short model names (marker and text in the model colour) and `extra` entries;
+    `header` (slide_header: not-reportable input, models not shown) as the legend title in FLAG_COLOR."""
+    models = list(models)
+    handles = [Line2D([], [], linestyle="none", marker=MODEL_MARKERS[m], color=MODEL_COLORS[m],
+                      markersize=LATEX_POINTS.markersize, markeredgecolor="white",
+                      markeredgewidth=LATEX_POINTS.edge_width, label=m) for m in models]
+    handles += list(extra)
+    legend = fig.legend(handles=handles, loc="outside upper center", ncols=len(handles), frameon=False,
+                        handletextpad=0.2, columnspacing=1.4, borderaxespad=0.1, title=header or None)
+    for text, m in zip(legend.get_texts(), models, strict=False):
+        text.set_color(MODEL_COLORS[m])
+    if header:
+        legend.get_title().set_color(FLAG_COLOR)
+
+
+def render_report_rq1_matched(inputs: FigureInputs, spec: FigureSpec) -> Rendered:
+    """LaTeX report version of rq1_confidence_matched (B18): FP - TP per model, raw vs margin-matched, with the CIs
+    analyze_confidence_matched wrote, for the CM_PANELS; values as written; no title or footnote."""
+    tables = {m: t.table for m, t in inputs.tables.items()}
+    rows_all = pd.concat(tables.values())
+    x = np.arange(len(CM_COLUMNS), dtype=float)
+    n_bins, n_boot = n_range(rows_all["n_bins"]), n_range(rows_all["n_boot"])
+    resampling = _distinct(rows_all["resampling"])
+    fig = Figure(figsize=LATEX_RQ1_SIZE_IN, layout="constrained")
+    fig.get_layout_engine().set(w_pad=0.02, h_pad=0.02, wspace=0.06)
+    axes = fig.subplots(1, len(CM_PANELS), squeeze=False)[0]
+    notes: list[str] = []
+    hollow_cells: dict[str, list[str]] = {}
+    counts = {m: f"{n_range(t['n_fp'])}/{n_range(t['n_tp'])} (TP used {n_range(t['tp_used'])}; "
+                 f"{inputs.tables[m].manifest})" for m, t in tables.items()}
+    for i, (ax, (cf, metric)) in enumerate(zip(axes, CM_PANELS, strict=True)):
+        ax.axhline(0.0, color="0.6", linewidth=0.8, zorder=1)
+        for m, t in tables.items():
+            key = f"{spec.fig_id}|{cf}/{metric}|{m}"
+            where = _p34_where(inputs, spec, m)
+            off = MODEL_OFFSETS[m]
+            r = one_row(t, where, counterfactual=cf, metric=metric)
+            if r is None:
+                cell_text(ax, float(x.mean()) + off, f"{m}: {NOT_RUN}", key, fontsize=LATEX_MIN_FONT_PT)
+                notes.append(f"{m}: no {cf} {metric} row in {where} ({NOT_RUN})")
+                continue
+            est, lo, hi = (np.array([r[c[k]] for c in CM_COLUMNS], dtype=float) for k in range(3))
+            hollow = small_group_mask([r["n_fp"]] * len(x), [r["n_tp"]] * len(x))
+            if hollow.any():
+                hollow_cells.setdefault(m, []).append(f"{cf} {metric}")
+            if np.isfinite(est).all():
+                ax.plot(x + off, est, color=MODEL_COLORS[m], linewidth=0.9, alpha=0.5, zorder=1)[0].set_gid(
+                    f"{key}|link")
+            a, b = draw_tagged(ax, x, est, lo, hi, m, key, offset=off, hollow=hollow, style=LATEX_POINTS)
+            notes += _missing_notes(m, a, b, where)
+        ax.set_title(f"{cf}\n{METRIC_SHORT[metric]}", loc="center")
+        ax.set_xticks(x, [LATEX_RQ1_XTICKS.get(c[3], c[3]) for c in CM_COLUMNS])
+        ax.set_xlim(-LATEX_RQ1_XPAD, len(x) - 1 + LATEX_RQ1_XPAD)
+        ax.yaxis.set_major_locator(MaxNLocator(nbins=5))
+        if i == 0:
+            ax.set_ylabel(LATEX_RQ1_YLABEL)
+    extra: list[Artist] = []
+    if hollow_cells:
+        extra.append(Line2D([], [], linestyle="none", marker="o", markersize=LATEX_POINTS.markersize,
+                            markerfacecolor="white", markeredgecolor="0.3",
+                            markeredgewidth=LATEX_POINTS.open_edge_width, label=f"n < {MIN_GROUP_N}"))
+    latex_legend(fig, tables, extra, slide_header(inputs, spec))
+    caption = (
+        "LaTeX report version of rq1_confidence_matched (same inputs, panels and values; no title or footnote; models "
+        "by key): per model, mean(FP) − mean(TP) of the per-question reliance metric for "
+        + ", ".join(f"{cf} {metric}" for cf, metric in CM_PANELS)
+        + ", outcomes from the original image. raw: all FP vs all TP; margin-matched: each FP compared only with TP "
+        f"whose original yes−no logit gap falls in the same of {n_bins} quantile bins of the FP gaps, bins weighted by "
+        f"their FP share. Error bars: unpaired bootstrap 95% CIs written by analyze_confidence_matched ({resampling}; "
+        f"n_boot={n_boot}). Thin lines join a model's two points. n_FP/n_TP per model (S3): "
+        + "; ".join(f"{m} {c}" for m, c in counts.items()) + ".")
+    if hollow_cells:
+        caption += f" {SMALL_N_SENTENCE} Hollow per model: " + "; ".join(
+            f"{m}: {', '.join(c)}" for m, c in hollow_cells.items()) + "."
+    record = {"small_n": {"min_group_n": MIN_GROUP_N, "style": SMALL_N_STYLE, "hollow_points": hollow_cells},
+              "latex": latex_record(LATEX_RQ1_SIZE_IN)}
+    return Rendered(fig, _p34_caption_tail(caption, inputs, spec), notes, record)
+
+
+def latex_specs() -> tuple[FigureSpec, ...]:
+    """The LaTeX report versions (B18), rendered under LATEX_STYLE; same loaders and inputs as their registry figure."""
+    return (
+        FigureSpec(fig_id="report_rq1_matched", kind="report_rq1_matched",
+                   description="LaTeX report version of rq1_confidence_matched (main.tex fig:rq1): FP - TP per model, "
+                               "raw vs margin-matched, with CIs, for no_image (KL, flip) and shuffle4 (flip); no title "
+                               "or footnote, short model names",
+                   manifest=POPE_MANIFEST_TEXT, models=MODELS, table="confidence_matched", load=load_per_model_inputs,
+                   render=render_report_rq1_matched, source=P34_SOURCES["confidence_matched"], style=LATEX_STYLE),
+    )
+
+
+FIGURES: tuple[FigureSpec, ...] = (*rq1_specs(), *rq2_specs(), *p34_specs(), *slide_specs(), *latex_specs())
 if len({s.fig_id for s in FIGURES}) != len(FIGURES):
     raise RuntimeError("figure ids in FIGURES must be unique")
 

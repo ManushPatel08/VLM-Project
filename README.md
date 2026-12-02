@@ -410,9 +410,10 @@ below), the 6-slide deck `reports/final/slides_submission.pptx` (no speaker note
   CUDA_VISIBLE_DEVICES=-1 .venv/Scripts/python scripts/build_slides.py --src reports/final/slides.md --out reports/final/slides_submission.pptx --no-notes
   ```
 
-- **Code zip** (every file `git ls-files` lists, under one top folder `looking_without_seeing/`; `.claude/` and
-  `results/` files over 2 MB are left out and listed, with the commands that regenerate them, in the zip's
-  `ZIP_CONTENTS.md`). Build it from a clean commit; `dist/` is git-ignored:
+- **Code zip** (every file `git ls-files` lists, under one top folder `looking_without_seeing/`; `.claude/`,
+  `reference/lws_harness/` (a teammate's earlier Mac harness, not used by any reported result, I1) and `results/`
+  files over 2 MB are left out and listed with their sizes, with the commands that regenerate the result files, in
+  the zip's `ZIP_CONTENTS.md`). Build it from a clean commit; `dist/` is git-ignored:
 
   ```bash
   .venv/Scripts/python scripts/make_code_zip.py --out dist/looking_without_seeing.zip

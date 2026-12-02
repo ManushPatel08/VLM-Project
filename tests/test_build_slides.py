@@ -553,7 +553,7 @@ def test_final_deck_structure_and_style(final: list[Any]) -> None:
     for s in (results1, results2):
         assert bs.n_bullets(s) <= 2, s.title
     closing = " ".join(b.text for b in final[-1].blocks)
-    assert "reports/final/report.pdf" in closing and "code" in closing.lower()
+    assert "the submitted PDF" in closing and "the submitted zip" in closing and "reports/" not in closing
     assert any(b.kind == "heading" and "Future" in b.text for b in final[-1].blocks)
     for s in final[1:]:
         assert bs.n_bullets(s) <= 3, s.title

@@ -4,14 +4,14 @@
   "dtype": null,
   "source": {
     "path": "reports/final/slides.md",
-    "sha256": "2467224e7970df9256c1d9fb387f2a572be26a6c2a532b7f5aff845d03c05f43"
+    "sha256": "8f1b61a2b9e52d01b9550f30140f91120fa8c2fac090557fbc5e167fbf7665d9"
   },
   "out": {
     "path": "reports/final/slides_submission.pptx",
-    "sha256": "980b5c1c1cbd53f8d6de5ab6b2ad474775e088bf43a5ae23dfd9464881f5fdbc",
+    "sha256": "3843f8d27c35e4fbbd81a1a0dbe324596f99cec53f1887d4879d70a018607f89",
     "n_slides": 6
   },
-  "commit_note": "commit 76adee339bf9",
+  "commit_note": "commit 3a9451ef3271 + uncommitted changes",
   "limit": null,
   "notes_written": false,
   "image_root": ".",
@@ -153,7 +153,7 @@
     {
       "index": 5,
       "line": 100,
-      "title": "Neither fix beats greedy; a cheap detector finds unsure answers",
+      "title": "No fix beats greedy consistently; a detector finds unsure answers",
       "kind": "content",
       "section": "Final results II \u00b7 Benchmarks, RQ3, RQ4",
       "n_blocks": 2,
@@ -169,7 +169,7 @@
       "speaker": "Vignesh",
       "text_pt": 24,
       "text_fits": true,
-      "title_pt": 25,
+      "title_pt": 24,
       "title_one_line": true,
       "picture_boxes_in": [
         [
@@ -214,7 +214,7 @@
       "picture_boxes_in": [],
       "callout_box_in": null,
       "linked": false,
-      "words": 45,
+      "words": 42,
       "bullets": 3,
       "n_pictures": 0
     }
@@ -318,8 +318,8 @@
   },
   "lint": [],
   "env": {
-    "python": "3.13.18",
-    "platform": "Linux-6.18.44-fc-v1098-x86_64-with-glibc2.39",
+    "python": "3.12.10",
+    "platform": "Windows-11-10.0.26300-SP0",
     "python-pptx": "1.0.2",
     "pillow": "12.3.0"
   },
@@ -332,11 +332,11 @@
     "reports/final/slides_submission.pptx",
     "--no-notes"
   ],
-  "python_executable": "/home/claude/venv/bin/python",
+  "python_executable": "C:\\Users\\Manush\\Desktop\\VLM Project\\.venv\\Scripts\\python.exe",
   "manifest": null,
-  "git_commit": "76adee339bf95ede80329bbb4ce5a7a60df8a89d",
-  "git_dirty": false,
-  "git_dirty_paths": 0,
-  "started_at_utc": "2026-12-02T05:57:57+00:00",
-  "written_at_utc": "2026-12-02T05:57:57+00:00"
+  "git_commit": "3a9451ef32710b2a819961bef6683ec5de526531",
+  "git_dirty": true,
+  "git_dirty_paths": 12,
+  "started_at_utc": "2026-12-02T21:05:30+00:00",
+  "written_at_utc": "2026-12-02T21:05:30+00:00"
 }

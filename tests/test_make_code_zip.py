@@ -37,6 +37,20 @@ def test_select_files_rules() -> None:
     assert "README.md" in excluded[2].reason and ".claude/" in excluded[0].reason
 
 
+def test_select_files_excludes_old_harness_only() -> None:
+    sizes = {"reference/lws_harness/README.md": 40, "reference/lws_harness/results/a/tiny.csv": 12,
+             "reference/lws_harness/lws/models.py": 300, "reference/other.md": 8, "CLAUDE.md": 6, "HANDOFF.md": 9,
+             "docs/pipeline/TASKS.md": 11, "docs/SPEC.md": 13}
+    included, excluded = mcz.select_files(list(sizes), sizes.get, max_result_bytes=2 * 1024 * 1024)
+    assert [p for p, _ in included] == ["CLAUDE.md", "HANDOFF.md", "docs/SPEC.md", "docs/pipeline/TASKS.md",
+                                        "reference/other.md"]  # only the old harness folder is dropped
+    assert [(e.path, e.bytes) for e in excluded] == [("reference/lws_harness/README.md", 40),
+                                                     ("reference/lws_harness/lws/models.py", 300),
+                                                     ("reference/lws_harness/results/a/tiny.csv", 12)]
+    assert all(e.reason == mcz.HARNESS_REASON for e in excluded)
+    assert "teammate's Mac" in mcz.HARNESS_REASON and "(integrity rule I1)" in mcz.HARNESS_REASON
+
+
 def test_contents_markdown_lists_exclusions() -> None:
     exc = [mcz.Excluded("results/q/rows.csv", 3 * 1024 * 1024, "results file larger than 2 MB")]
     md = mcz.contents_markdown("top", [("README.md", 10), ("scripts/a.py", 20)], exc, 2.0,
@@ -90,6 +104,32 @@ def test_cli_clean_tree_and_limit(tmp_path: Path) -> None:
         assert "--limit 1" in zf.read("proj/ZIP_CONTENTS.md").decode("utf-8")
     meta = json.loads((tmp_path / "c.meta.json").read_text(encoding="utf-8"))
     assert meta["dirty"] is False and meta["limit"] == 1 and meta["n_excluded"] == 2  # .claude, deleted.py
+
+
+def test_cli_leaves_out_old_harness_and_lists_it(tmp_path: Path) -> None:
+    root, tracked = _tree(tmp_path)
+    extra = {"reference/lws_harness/analyze.py": b"x = 1\n", "reference/lws_harness/results/r.csv": b"a\n1\n",
+             "CLAUDE.md": b"# rules\n", "HANDOFF.md": b"# handoff\n", "docs/pipeline/CONTEXT.md": b"# ctx\n"}
+    for rel, data in extra.items():
+        (root / rel).parent.mkdir(parents=True, exist_ok=True)
+        (root / rel).write_bytes(data)
+    out = tmp_path / "h.zip"
+    rc = mcz.main(["--out", str(out)], root=root, list_files=lambda _: [*tracked, *extra], status=lambda _: "",
+                  git_snapshot=lambda: dict(NO_GIT))
+    assert rc == 0
+    with zipfile.ZipFile(out) as zf:
+        names = zf.namelist()
+        contents = zf.read("looking_without_seeing/ZIP_CONTENTS.md").decode("utf-8")
+    assert not [n for n in names if n.startswith("looking_without_seeing/reference/")]
+    for kept in ("CLAUDE.md", "HANDOFF.md", "docs/pipeline/CONTEXT.md"):
+        assert f"looking_without_seeing/{kept}" in names
+    assert f"| `reference/lws_harness/analyze.py` | 0.00 MB (6 bytes) | {mcz.HARNESS_REASON} |" in contents
+    assert f"| `reference/lws_harness/results/r.csv` | 0.00 MB (4 bytes) | {mcz.HARNESS_REASON} |" in contents
+    assert f"`reference/lws_harness/` ({mcz.HARNESS_REASON})" in contents
+    meta = json.loads((tmp_path / "h.meta.json").read_text(encoding="utf-8"))
+    harness = [e for e in meta["excluded"] if e["path"].startswith("reference/lws_harness/")]
+    assert [(e["path"], e["bytes"]) for e in harness] == [("reference/lws_harness/analyze.py", 6),
+                                                          ("reference/lws_harness/results/r.csv", 4)]
 
 
 def test_cli_git_failure_exits_2(tmp_path: Path) -> None:
