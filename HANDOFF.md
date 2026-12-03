@@ -776,3 +776,9 @@ The midterm grading feedback also asked for slides with less text and qualitativ
 - **Code zip** (user's decision): it leaves out `reference/lws_harness/`, a teammate's earlier harness that no reported result uses. CLAUDE.md, HANDOFF.md and docs/pipeline/ stay in. 30.5 MB.
 - **Not done** (user's decision): a second qualitative example.
 - **Verification:** 5411 tokens, 0 unmatched; pytest 1256 passed, 1 skipped; ruff clean.
+
+### 2026-12-02 addendum 3: code zip without the AI workflow files
+
+- **Team decision** (Adwait and the user, 2026-12-02): the code zip leaves out the AI workflow files. This replaces the round 7 choice to keep them.
+- **Left out** (all still in the repository): `CLAUDE.md`, `HANDOFF.md`, `docs/pipeline/` except `RESULTS.md`, and `reports/team_updates/VLM_Team_Progress_Update_2026-10-19.{md,pdf}`. `ZIP_CONTENTS.md` lists them with the reason. `RESULTS.md` stays because the README, the reports and `check_report_numbers.py` point at it (task B22).
+- **Not changed:** result meta and log files from Adwait's cloud runs record `/home/claude/...` paths; `results/` is never edited (I1).

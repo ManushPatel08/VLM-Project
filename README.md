@@ -37,10 +37,10 @@ Contents: [Repository map](#repository-map) · [Setup](#setup) · [Experiments](
 | `figures/` | Figures written only by `scripts/make_figures.py`. `figures/manifest.json` lists each figure's inputs and the command. |
 | `reports/` | `midterm/` (submitted, read-only), `final/`, `team_updates/`. `final/` holds the course submission report in the course LaTeX template (`latex/main.tex`, `latex/bibliography/references.bib` -> `final_report.pdf`, `final_report_overleaf.zip`), the 6-slide deck (`slides.md` -> `slides.pptx`) and its narration script (`script.md` -> `script.pdf`). It also holds the full technical report (`sections/NN_*.md` -> `report.md`, `report.pdf`) and the superseded Markdown paper (`paper/` -> `paper.pdf`). |
 | `demo/` | The interactive demo: `demo/demo.py` and [demo/README.md](demo/README.md). |
-| `docs/` | `SPEC.md` (requirements), `PLAN.md`, the proposal PDF, and `pipeline/` (`CONTEXT.md`, `TASKS.md`, `RUNS.md`, the results registry `RESULTS.md`, `logs/`, and `archive/` with the earlier phases' TASKS and RUNS). |
+| `docs/` | `SPEC.md` (requirements), `PLAN.md`, the proposal PDF, and `pipeline/` (`CONTEXT.md`, `TASKS.md`, `RUNS.md`, the results registry `RESULTS.md`, `logs/`, and `archive/` with the earlier phases' TASKS and RUNS; the code zip keeps only `RESULTS.md` from `pipeline/`). |
 | `smoke_test/` | The frozen smoke test the harness was ported from. Never edited. |
 | `reference/lws_harness/` | A teammate's earlier Mac harness. Read-only, and its results are not reportable (I1). |
-| `HANDOFF.md` | Project state and next steps. Start here when picking the project up. |
+| `HANDOFF.md` | Project state and next steps. Start here when picking the project up (repository only, not in the code zip). |
 | `checks/`, `dist/` | Git-ignored. `checks/` holds scratch output and the data cache (`checks/data_cache`). `dist/` holds the Kaggle bundles and downloaded Kaggle outputs. |
 
 ## Setup
@@ -163,7 +163,8 @@ only `kaggle/requirements-kaggle.txt`. The full steps are in [kaggle/README.md](
 These are the commands that produced the frozen results. Each one comes from `docs/pipeline/archive/phase*_RUNS.md`
 and `docs/pipeline/RUNS.md` (run IDs R*) and from the `command` field of each output's `rows.meta.json` or
 `.meta.json`. The registry `docs/pipeline/RESULTS.md` names the command behind every reported number. During the
-runs, stdout went to `docs/pipeline/logs/<run ID>.log`.
+runs, stdout went to `docs/pipeline/logs/<run ID>.log`. The RUNS files and logs are in the repository only, not in
+the code zip (it keeps `RESULTS.md`).
 
 - Model runs need a GPU. Analysis and scoring commands are CPU-only and load no model.
 - Every runner is resumable. Rows are fsynced as they are written, so rerunning the same command skips finished
@@ -323,7 +324,7 @@ The PAI runs use `--method pai --pai-first-token official` (folder `pai/`) and `
 ```
 
 **qwen on POPE and the benchmarks** (R18, R19, laptop). R19 was paused and resumed several times;
-docs/pipeline/archive/phase4_RUNS.md has the steps. The vcd rows were scored at the end with `--score-only`:
+docs/pipeline/archive/phase4_RUNS.md (repository only) has the steps. The vcd rows were scored at the end with `--score-only`:
 
 ```bash
 .venv/Scripts/python scripts/run_pope.py --model qwen --manifest pope_full_9000 --method vcd --out results/qwen/rq4/vcd
@@ -411,9 +412,11 @@ below), the 6-slide deck `reports/final/slides_submission.pptx` (no speaker note
   ```
 
 - **Code zip** (every file `git ls-files` lists, under one top folder `looking_without_seeing/`; `.claude/`,
-  `reference/lws_harness/` (a teammate's earlier Mac harness, not used by any reported result, I1) and `results/`
-  files over 2 MB are left out and listed with their sizes, with the commands that regenerate the result files, in
-  the zip's `ZIP_CONTENTS.md`). Build it from a clean commit; `dist/` is git-ignored:
+  `reference/lws_harness/` (a teammate's earlier Mac harness, not used by any reported result, I1), the development
+  workflow notes (`CLAUDE.md`, `HANDOFF.md`, `docs/pipeline/` except the results registry `RESULTS.md`, and
+  `reports/team_updates/VLM_Team_Progress_Update_2026-10-19.{md,pdf}`; repository only) and `results/` files over
+  2 MB are left out and listed with their sizes, with the commands that regenerate the result files, in the zip's
+  `ZIP_CONTENTS.md`). Build it from a clean commit; `dist/` is git-ignored:
 
   ```bash
   .venv/Scripts/python scripts/make_code_zip.py --out dist/looking_without_seeing.zip
