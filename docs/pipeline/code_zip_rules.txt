@@ -1,0 +1,13 @@
+# Code zip rules, read by scripts/make_code_zip.py. This file itself is not in the zip (docs/pipeline/ rule below).
+# One rule per line, fields separated by a TAB. Lines starting with # are comments.
+#   exclude<TAB><path, or prefix ending in /><TAB><group label shown in ZIP_CONTENTS.md>
+#   keep<TAB><path>                      (overrides an exclude prefix)
+#   replace<TAB><old text><TAB><new text> (applied to the zip copies of text files only; the repository is unchanged)
+exclude	.claude/	development workflow notes and tool settings
+exclude	CLAUDE.md	development workflow notes and tool settings
+exclude	HANDOFF.md	development workflow notes and tool settings
+exclude	docs/pipeline/	development workflow notes and tool settings
+keep	docs/pipeline/RESULTS.md
+exclude	reports/team_updates/VLM_Team_Progress_Update_2026-10-19.md	development workflow notes and tool settings
+exclude	reports/team_updates/VLM_Team_Progress_Update_2026-10-19.pdf	development workflow notes and tool settings
+replace	/home/claude/	/home/user/
